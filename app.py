@@ -28,11 +28,27 @@ def home():
 @app.route("/add", methods=["POST"])
 def add_transaction():
     t_type = request.form.get("type")
-    amount = int(request.form.get("amount"))
+    amount = request.form.get("amount")
     note = request.form.get("note")
 
-    with open(DATA_FILE, "r") as f:
-        transactions = json.load(f)
+    if not t_type or not amount or not note:
+        return redirect(url_for("home"))
+    try:
+        amount = int(amount)
+    except ValueError:
+        return redirect(url_for("home"))
+    if amount <= 0:
+        return redirect(url_for("home"))
+    if t_type not in ["income", "expense"]:
+        return redirect(url_for("home"))
+
+
+    if os.path.exists(DATA_FILE):
+        with open(DATA_FILE, "r") as f:
+            transactions = json.load(f)
+    else:
+        transactions = []
+
 
     transactions.append({
         "id": str(uuid.uuid4()),
